@@ -1,0 +1,1233 @@
+{
+  "_comment": "DrBotstein staging-only Pelican egg. Upload the packaged Jenkins JAR manually.",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-12-09T00:00:00+00:00",
+  "name": "DrBotstein (Java 25 Staging)",
+  "author": "SwegBusterr",
+  "description": "Runs the packaged Jenkins Java 25 DrBotstein bot in isolated staging. Upload DrBotstein.jar manually. Optional features are disabled by default.",
+  "features": null,
+  "docker_images": {
+    "Java 25": "ghcr.io/pelican-eggs/yolks:java_25"
+  },
+  "file_denylist": [],
+  "startup": "umask 077; if [ ! -s DrBotstein.jar ]; then printf '%s\\n' 'Upload the Jenkins DrBotstein.jar to the server root before starting.' >&2; exit 1; fi; exec java -XX:MaxRAMPercentage=65.0 -jar DrBotstein.jar",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\":\"Connected | guilds:\"}",
+    "logs": "{}",
+    "stop": "stop"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\nset -eu\ncd /mnt/server\nprintf '%s\\n' 'Upload the Jenkins DrBotstein.jar to the server root. No files were downloaded or changed.'\n",
+      "container": "ghcr.io/pelican-eggs/installers:debian",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Discord staging bot token",
+      "description": "Admin only. Use the isolated test application token, never the production token. Do not share server access with untrusted users.",
+      "env_variable": "DISCORD_TOKEN",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|max:255",
+      "field_type": "text"
+    },
+    {
+      "name": "Additional Test Guilds",
+      "description": "Comma-separated extra staging guild IDs. The bot must be in exactly the configured test guilds (25 maximum).",
+      "env_variable": "DRBOTSTEIN_ADDITIONAL_TEST_GUILDS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:524",
+      "field_type": "text"
+    },
+    {
+      "name": "Anime Feeds Test",
+      "description": "Staging opt-in for anime feeds test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_ANIME_FEEDS_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Applicant DM Test",
+      "description": "Staging opt-in for applicant dm test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_APPLICANT_DM_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Approval Runtime Test",
+      "description": "Staging opt-in for approval runtime test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_APPROVAL_RUNTIME_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Audit Events",
+      "description": "Staging opt-in for audit events. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_AUDIT_EVENTS",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Autopost Test",
+      "description": "Staging opt-in for autopost test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_AUTOPOST_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Bot Post Test",
+      "description": "Staging opt-in for bot post test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_BOT_POST_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Build Post Test",
+      "description": "Staging opt-in for build post test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_BUILD_POST_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard Daily Write",
+      "description": "Staging opt-in for dashboard daily write. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_DAILY_WRITE",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard per-server module edits",
+      "description": "Staging only. Let each approved server owner, Administrator or Manage Server user edit supported starter modules. Requires the HTTPS dashboard with Discord OAuth.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_GUILD_MODULE_WRITE",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard per-server progression edits",
+      "description": "Staging only. Let the current owner of an approved server edit its XP curve and milestones. Requires the HTTPS dashboard with Discord OAuth.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_GUILD_PROGRESSION_WRITE",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard Level Write",
+      "description": "Staging opt-in for dashboard level write. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_LEVEL_WRITE",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard Milestone Write",
+      "description": "Staging opt-in for dashboard milestone write. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_MILESTONE_WRITE",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard Module Write",
+      "description": "Staging opt-in for dashboard module write. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_MODULE_WRITE",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard OAuth",
+      "description": "Staging opt-in for dashboard oauth. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_OAUTH",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard Owner Read",
+      "description": "Staging opt-in for dashboard owner read. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_OWNER_READ",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard Owner Write",
+      "description": "Staging opt-in for dashboard owner write. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_OWNER_WRITE",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard Port",
+      "description": "Private loopback dashboard port. Does not publish it.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_PORT",
+      "default_value": "8090",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|integer|between:1,65535",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard Preview",
+      "description": "Allow private loopback dashboard configuration. Do not publish or proxy the dashboard.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_PREVIEW",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard Runtime Read",
+      "description": "Staging opt-in for dashboard runtime read. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_RUNTIME_READ",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard Servers",
+      "description": "Staging opt-in for dashboard servers. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_SERVERS",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard Theme Write",
+      "description": "Staging opt-in for dashboard theme write. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_THEME_WRITE",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard TLS",
+      "description": "Staging opt-in for dashboard tls. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_TLS",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard TLS Keystore",
+      "description": "Private PKCS12 keystore path for the loopback dashboard.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_TLS_KEYSTORE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:512",
+      "field_type": "text"
+    },
+    {
+      "name": "Dashboard TLS Password",
+      "description": "Password for the private dashboard TLS keystore.",
+      "env_variable": "DRBOTSTEIN_DASHBOARD_TLS_PASSWORD",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|max:512",
+      "field_type": "text"
+    },
+    {
+      "name": "DB Backup",
+      "description": "Staging opt-in for db backup. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DB_BACKUP",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "DB Backup Dir",
+      "description": "Existing private POSIX directory for scheduled SQLite backups.",
+      "env_variable": "DRBOTSTEIN_DB_BACKUP_DIR",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:512",
+      "field_type": "text"
+    },
+    {
+      "name": "DB Backup Hours",
+      "description": "Hours between scheduled backups.",
+      "env_variable": "DRBOTSTEIN_DB_BACKUP_HOURS",
+      "default_value": "24",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|integer|between:1,168",
+      "field_type": "text"
+    },
+    {
+      "name": "DB Backup Keep",
+      "description": "Number of verified backups to retain.",
+      "env_variable": "DRBOTSTEIN_DB_BACKUP_KEEP",
+      "default_value": "7",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|integer|between:2,30",
+      "field_type": "text"
+    },
+    {
+      "name": "DB Password",
+      "description": "Dedicated staging SQL password. Never use the legacy schema.",
+      "env_variable": "DRBOTSTEIN_DB_PASSWORD",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|max:512",
+      "field_type": "text"
+    },
+    {
+      "name": "DB Recovery",
+      "description": "Staging opt-in for db recovery. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DB_RECOVERY",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "DB Recovery File",
+      "description": "Path to the separately provisioned private recovery-store SQLite file.",
+      "env_variable": "DRBOTSTEIN_DB_RECOVERY_FILE",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:512",
+      "field_type": "text"
+    },
+    {
+      "name": "DB Recovery ID",
+      "description": "Provisioned primary database UUID; not a new or arbitrary UUID.",
+      "env_variable": "DRBOTSTEIN_DB_RECOVERY_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:36",
+      "field_type": "text"
+    },
+    {
+      "name": "DB Recovery Single Writer",
+      "description": "Verify exclusive control of the staging database and recovery store before enabling.",
+      "env_variable": "DRBOTSTEIN_DB_RECOVERY_SINGLE_WRITER",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "DB Recovery Startup",
+      "description": "Can reconcile queued intents at boot. Requires separately provisioned recovery and explicit approval.",
+      "env_variable": "DRBOTSTEIN_DB_RECOVERY_STARTUP",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "DB Recovery Wait Seconds",
+      "description": "Startup connectivity wait in seconds; only applies when startup recovery is enabled.",
+      "env_variable": "DRBOTSTEIN_DB_RECOVERY_WAIT_SECONDS",
+      "default_value": "0",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|integer|between:0,300",
+      "field_type": "text"
+    },
+    {
+      "name": "DB User",
+      "description": "Dedicated staging SQL user. Set database type, host, port and name in config.yml.",
+      "env_variable": "DRBOTSTEIN_DB_USER",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:255",
+      "field_type": "text"
+    },
+    {
+      "name": "Driver Catalog Test",
+      "description": "Staging opt-in for driver catalog test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DRIVER_CATALOG_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Drops Announcements Test",
+      "description": "Staging opt-in for drops announcements test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DROPS_ANNOUNCEMENTS_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Drops Discovery Apps",
+      "description": "Comma-separated approved app IDs for Drops discovery.",
+      "env_variable": "DRBOTSTEIN_DROPS_DISCOVERY_APPS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:220",
+      "field_type": "text"
+    },
+    {
+      "name": "Drops Discovery Schedule Test",
+      "description": "Staging opt-in for drops discovery schedule test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DROPS_DISCOVERY_SCHEDULE_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Drops Discovery Test",
+      "description": "Staging opt-in for drops discovery test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DROPS_DISCOVERY_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Drops Live Channels",
+      "description": "Comma-separated approved Twitch channel logins (up to 20).",
+      "env_variable": "DRBOTSTEIN_DROPS_LIVE_CHANNELS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:600",
+      "field_type": "text"
+    },
+    {
+      "name": "Drops Live Status Test",
+      "description": "Staging opt-in for drops live status test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DROPS_LIVE_STATUS_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Drops Require Source Review",
+      "description": "Require current reviewed source attestations before Drops delivery; keep enabled.",
+      "env_variable": "DRBOTSTEIN_DROPS_REQUIRE_SOURCE_REVIEW",
+      "default_value": "true",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true",
+      "field_type": "text"
+    },
+    {
+      "name": "Drops Reviewed Catalog",
+      "description": "Staging opt-in for drops reviewed catalog. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DROPS_REVIEWED_CATALOG",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Drops Role Pings Test",
+      "description": "Staging opt-in for drops role pings test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_DROPS_ROLE_PINGS_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Feed Digest Test",
+      "description": "Staging opt-in for feed digest test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_FEED_DIGEST_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Free Games Epic Preview",
+      "description": "Staging opt-in for free games epic preview. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_FREEGAMES_EPIC_PREVIEW",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Free Games Reviewed Catalog",
+      "description": "Staging opt-in for free games reviewed catalog. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_FREEGAMES_REVIEWED_CATALOG",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Free Games Test",
+      "description": "Staging opt-in for free games test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_FREEGAMES_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Game Feeds Test",
+      "description": "Staging opt-in for game feeds test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_GAME_FEEDS_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Invite Request Test",
+      "description": "Staging opt-in for invite request test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_INVITE_REQUEST_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Join Intake Test",
+      "description": "Staging opt-in for join intake test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_JOIN_INTAKE_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Kick Live Alerts Test",
+      "description": "Staging opt-in for kick live alerts test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_KICK_LIVE_ALERTS_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Kick Live Roles Test",
+      "description": "Staging opt-in for kick live roles test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_KICK_LIVE_ROLES_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Console log format",
+      "description": "Console output style. Choose PLAIN or COLOR.",
+      "env_variable": "DRBOTSTEIN_LOG_APPENDER",
+      "default_value": "PLAIN",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:PLAIN,COLOR",
+      "field_type": "text"
+    },
+    {
+      "name": "Member Events",
+      "description": "Requires Server Members intent on the Discord test app.",
+      "env_variable": "DRBOTSTEIN_MEMBER_EVENTS",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Message Content",
+      "description": "Requires the Message Content privileged intent on the Discord test app.",
+      "env_variable": "DRBOTSTEIN_MESSAGE_CONTENT",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Music Autoplay Test",
+      "description": "Staging opt-in for music autoplay test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_MUSIC_AUTOPLAY_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Music Extended Test",
+      "description": "Staging opt-in for music extended test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_MUSIC_EXTENDED_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Music Multi Guild Test",
+      "description": "Staging opt-in for music multi guild test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_MUSIC_MULTI_GUILD_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Music Node Lease Test",
+      "description": "Staging opt-in for music node lease test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_MUSIC_NODE_LEASE_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Music Playback Test",
+      "description": "Staging opt-in for music playback test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_MUSIC_PLAYBACK_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Music Soundcloud Approved",
+      "description": "Staging opt-in for music soundcloud approved. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_MUSIC_SOUNDCLOUD_APPROVED",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Music Test",
+      "description": "Staging opt-in for music test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_MUSIC_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Music Voice Test",
+      "description": "Staging opt-in for music voice test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_MUSIC_VOICE_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "OAuth Client ID",
+      "description": "Discord OAuth test application ID. Configure the exact loopback callback.",
+      "env_variable": "DRBOTSTEIN_OAUTH_CLIENT_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:20",
+      "field_type": "text"
+    },
+    {
+      "name": "OAuth Client Secret",
+      "description": "Discord OAuth app secret, not the bot token.",
+      "env_variable": "DRBOTSTEIN_OAUTH_CLIENT_SECRET",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|max:512",
+      "field_type": "text"
+    },
+    {
+      "name": "Owner Access DM",
+      "description": "Permit DMs to the staging operator only after opt-in.",
+      "env_variable": "DRBOTSTEIN_OWNER_ACCESS_DM",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Owner Access Test",
+      "description": "Staging opt-in for owner access test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_OWNER_ACCESS_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Owner Guild ID",
+      "description": "Management guild ID from the staging allowlist.",
+      "env_variable": "DRBOTSTEIN_OWNER_GUILD_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:20",
+      "field_type": "text"
+    },
+    {
+      "name": "Owner User ID",
+      "description": "Staging operator’s Discord user ID.",
+      "env_variable": "DRBOTSTEIN_OWNER_USER_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:20",
+      "field_type": "text"
+    },
+    {
+      "name": "Personal Reminders Test",
+      "description": "Staging opt-in for personal reminders test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_PERSONAL_REMINDERS_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Presence Kind",
+      "description": "Public activity type.",
+      "env_variable": "DRBOTSTEIN_PRESENCE_KIND",
+      "default_value": "none",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:none,playing,listening,watching,competing",
+      "field_type": "text"
+    },
+    {
+      "name": "Presence Status",
+      "description": "Public Discord status.",
+      "env_variable": "DRBOTSTEIN_PRESENCE_STATUS",
+      "default_value": "online",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:online,idle,dnd,invisible",
+      "field_type": "text"
+    },
+    {
+      "name": "Presence Text",
+      "description": "Public activity text; blank if activity type is none. Never put secrets here.",
+      "env_variable": "DRBOTSTEIN_PRESENCE_TEXT",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:128",
+      "field_type": "text"
+    },
+    {
+      "name": "Recovery Backup",
+      "description": "Staging opt-in for recovery backup. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_RECOVERY_BACKUP",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Recovery Backup Dir",
+      "description": "Existing private POSIX directory for recovery-store backups, separate from primary backups.",
+      "env_variable": "DRBOTSTEIN_RECOVERY_BACKUP_DIR",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:512",
+      "field_type": "text"
+    },
+    {
+      "name": "Recovery Backup Hours",
+      "description": "Hours between scheduled backups.",
+      "env_variable": "DRBOTSTEIN_RECOVERY_BACKUP_HOURS",
+      "default_value": "24",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|integer|between:1,168",
+      "field_type": "text"
+    },
+    {
+      "name": "Recovery Backup Keep",
+      "description": "Number of verified backups to retain.",
+      "env_variable": "DRBOTSTEIN_RECOVERY_BACKUP_KEEP",
+      "default_value": "7",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|integer|between:2,30",
+      "field_type": "text"
+    },
+    {
+      "name": "Shop Roles Test",
+      "description": "Staging opt-in for shop roles test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_SHOP_ROLES_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Stats Full Cache",
+      "description": "Staging opt-in for stats full cache. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_STATS_FULL_CACHE",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Stats Presence",
+      "description": "Requires Presence intent and the full test-guild member cache.",
+      "env_variable": "DRBOTSTEIN_STATS_PRESENCE",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Test bot user ID",
+      "description": "The separate Discord bot user ID, not your own user ID.",
+      "env_variable": "DRBOTSTEIN_TEST_BOT_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|regex:/^[0-9]{17,20}$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Test Discord server ID",
+      "description": "The server ID of the single isolated guild the test bot is in.",
+      "env_variable": "DRBOTSTEIN_TEST_GUILD",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|regex:/^[0-9]{17,20}$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Test mode",
+      "description": "Staging only; leave set to true.",
+      "env_variable": "DRBOTSTEIN_TEST_MODE",
+      "default_value": "true",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true",
+      "field_type": "text"
+    },
+    {
+      "name": "TikTok Access Token",
+      "description": "Operator-only TikTok private preview CLI token. Normal startup does not use it.",
+      "env_variable": "DRBOTSTEIN_TIKTOK_ACCESS_TOKEN",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|max:2048",
+      "field_type": "text"
+    },
+    {
+      "name": "TikTok Open ID",
+      "description": "Operator-only TikTok private preview CLI identity. Normal startup does not use it.",
+      "env_variable": "DRBOTSTEIN_TIKTOK_OPEN_ID",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|max:512",
+      "field_type": "text"
+    },
+    {
+      "name": "TikTok Policy Reviewed",
+      "description": "Staging opt-in for tiktok policy reviewed. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_TIKTOK_POLICY_REVIEWED",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "TikTok Private Test",
+      "description": "Allows the explicit private TikTok preview CLI only. Normal startup does not use it.",
+      "env_variable": "DRBOTSTEIN_TIKTOK_PRIVATE_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Clip Drop Reviewed",
+      "description": "Leave false until you have approved public clip mirroring for the channel and server. Does not enable a route by itself.",
+      "env_variable": "DRBOTSTEIN_TWITCH_CLIPS_REVIEWED",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Clip Drop Test",
+      "description": "Default-off staging clip-drop route. Requires the separate review gate and an owner-configured Discord route.",
+      "env_variable": "DRBOTSTEIN_TWITCH_CLIPS_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch EventSub",
+      "description": "Opt in to faster Twitch live alerts. Requires a Twitch user token for the same app. Polling stays on as a fallback.",
+      "env_variable": "DRBOTSTEIN_TWITCH_EVENTSUB",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Multi-Channel Hype",
+      "description": "Default off. Enables private Twitch grants for multiple broadcasters. Use either the encrypted database key or a private grant directory, not both.",
+      "env_variable": "DRBOTSTEIN_TWITCH_HYPE_MULTI",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Hype Train",
+      "description": "Default off. Requires Twitch EventSub, a broadcaster-authorized channel:read:hype_train user token, and the server owner’s Hype Train card switch.",
+      "env_variable": "DRBOTSTEIN_TWITCH_HYPE_TRAIN",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Link Client ID",
+      "description": "Separate Twitch OAuth app ID for dashboard identity linking.",
+      "env_variable": "DRBOTSTEIN_TWITCH_LINK_CLIENT_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:128",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Link Client Secret",
+      "description": "Secret of the separate Twitch identity-linking application.",
+      "env_variable": "DRBOTSTEIN_TWITCH_LINK_CLIENT_SECRET",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|max:512",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Link Reviewed",
+      "description": "Staging opt-in for twitch link reviewed. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_TWITCH_LINK_REVIEWED",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Link Test",
+      "description": "Staging opt-in for twitch link test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_TWITCH_LINK_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "YouTube Live Alerts Test",
+      "description": "Staging opt-in for youtube live alerts test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_YOUTUBE_LIVE_ALERTS_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "YouTube Policy Reviewed",
+      "description": "Leave off until a policy review is complete. Does not lift public delivery holds.",
+      "env_variable": "DRBOTSTEIN_YOUTUBE_POLICY_REVIEWED",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "YouTube Private Test",
+      "description": "Staging opt-in for youtube private test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_YOUTUBE_PRIVATE_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "YouTube Uploads Test",
+      "description": "Staging opt-in for youtube uploads test. Leave off until its prerequisites are configured.",
+      "env_variable": "DRBOTSTEIN_YOUTUBE_UPLOADS_TEST",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Kick Client ID",
+      "description": "Staging Kick client ID. Set both ID and secret or leave both blank.",
+      "env_variable": "KICK_CLIENT_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:128",
+      "field_type": "text"
+    },
+    {
+      "name": "Kick Client Secret",
+      "description": "Staging Kick polling client secret.",
+      "env_variable": "KICK_CLIENT_SECRET",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|max:256",
+      "field_type": "text"
+    },
+    {
+      "name": "Lavalink Host",
+      "description": "Dedicated test Lavalink v4 node. Remote nodes require TLS.",
+      "env_variable": "LAVALINK_HOST",
+      "default_value": "127.0.0.1",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|string|max:253",
+      "field_type": "text"
+    },
+    {
+      "name": "Lavalink Password",
+      "description": "Dedicated test Lavalink node password.",
+      "env_variable": "LAVALINK_PASSWORD",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|min:16|max:256",
+      "field_type": "text"
+    },
+    {
+      "name": "Lavalink Port",
+      "description": "Dedicated test Lavalink port.",
+      "env_variable": "LAVALINK_PORT",
+      "default_value": "2333",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|integer|between:1,65535",
+      "field_type": "text"
+    },
+    {
+      "name": "Lavalink Secure",
+      "description": "Enable TLS for Lavalink. Required when the host is not loopback.",
+      "env_variable": "LAVALINK_SECURE",
+      "default_value": "false",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Client ID",
+      "description": "Staging Twitch client ID. Set both ID and secret or leave both blank.",
+      "env_variable": "TWITCH_CLIENT_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|string|max:128",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Client Secret",
+      "description": "Staging Twitch polling client secret.",
+      "env_variable": "TWITCH_CLIENT_SECRET",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|max:256",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch EventSub Refresh Token",
+      "description": "Optional automatic renewal. Admin only; Twitch OAuth refresh token paired with the initial user access token.",
+      "env_variable": "TWITCH_EVENTSUB_REFRESH_TOKEN",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|min:10|max:2048",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch EventSub Token Directory",
+      "description": "Optional automatic renewal. Existing private absolute path on an administrator-only mount outside Pelican Files and backups.",
+      "env_variable": "TWITCH_EVENTSUB_TOKEN_DIRECTORY",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|max:512",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch EventSub User ID",
+      "description": "Optional automatic renewal. ID of the Twitch account that authorized the bot app. Not the streamer ID.",
+      "env_variable": "TWITCH_EVENTSUB_USER_ID",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|max:20|regex:/^[1-9][0-9]*$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch EventSub User Token",
+      "description": "Admin only. Twitch user access token from the same app as TWITCH_CLIENT_ID. Leave blank when EventSub is off.",
+      "env_variable": "TWITCH_EVENTSUB_USER_TOKEN",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|min:10|max:1024|regex:/^[A-Za-z0-9_-]+$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Hype Grant Directory",
+      "description": "Optional private POSIX mount mode. Leave blank when using the encrypted database storage key.",
+      "env_variable": "TWITCH_HYPE_GRANT_DIRECTORY",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|max:512",
+      "field_type": "text"
+    },
+    {
+      "name": "Twitch Hype Store Key",
+      "description": "Optional no-mount mode. Administrator only: fresh 32-byte Base64 encryption key. Keep separate from database and backups. Leave grant directory blank.",
+      "env_variable": "TWITCH_HYPE_STORE_KEY",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|size:44",
+      "field_type": "text"
+    },
+    {
+      "name": "YouTube API Key",
+      "description": "Staging YouTube API key. Does not lift the public delivery hold.",
+      "env_variable": "YOUTUBE_API_KEY",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": false,
+      "rules": "nullable|string|max:128",
+      "field_type": "text"
+    }
+  ],
+  "uuid": "8b5a0928-49ec-5cea-aad5-58783501d715"
+}
